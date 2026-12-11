@@ -1,9 +1,6 @@
 .venv/
 .airflow/
-.build/
 __pycache__/
-*.duckdb
-*.duckdb.wal
 .env
 dbt/target/
 dbt/logs/

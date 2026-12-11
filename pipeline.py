@@ -1,12 +1,11 @@
-"""Generate fictional Jira-shaped records and load them into DuckDB."""
-import argparse
-import json
-from pathlib import Path
+"""Generate fictional Jira-shaped records and load them into PostgreSQL."""
+import os
 
-import duckdb
+import psycopg
+from psycopg.types.json import Jsonb
 
 
-def load(database: Path) -> None:
+def load() -> None:
     statuses = ("Open", "In Progress", "Resolved")
     records = [
         {
@@ -20,19 +19,17 @@ def load(database: Path) -> None:
         }
         for index in range(1, 41)
     ]
-    database.parent.mkdir(parents=True, exist_ok=True)
-    with duckdb.connect(str(database)) as connection:
-        connection.execute("begin")
-        connection.execute("create schema if not exists raw")
-        connection.execute("create or replace table raw.issues (payload json not null)")
-        connection.executemany(
-            "insert into raw.issues values (?::json)",
-            [(json.dumps(record),) for record in records],
+    with psycopg.connect() as connection, connection.cursor() as cursor:
+        cursor.execute("create schema if not exists raw")
+        cursor.execute("create table if not exists raw.issues (payload jsonb not null)")
+        cursor.execute("truncate table raw.issues")
+        cursor.executemany(
+            "insert into raw.issues values (%s)",
+            [(Jsonb(record),) for record in records],
         )
-        connection.execute("commit")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, required=True)
-    load(parser.parse_args().database)
+    if not os.environ.get("PGDATABASE"):
+        raise SystemExit("Set PGDATABASE to the dedicated portfolio database.")
+    load()
