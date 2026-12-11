@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+  - name: raw
+    tables:
+      - name: issues
+
+models:
+  - name: stg_issues
+    description: One row per synthetic Jira issue, with normalized status and priority.
+    columns:
+      - name: issue_key
+        data_tests: [unique, not_null]
+      - name: organization
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['open', 'in progress', 'resolved']
+      - name: priority
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['high', 'normal']
+      - name: created_date
+        data_tests: [not_null]
+  - name: organization_ticket_health
+    description: Ticket volume and unresolved backlog by fictional organization.
+    columns:
+      - name: organization
+        data_tests: [unique, not_null]

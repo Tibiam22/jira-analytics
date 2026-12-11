@@ -1,0 +1,7 @@
+jira_portfolio:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('JIRA_DEMO_DB') }}"
+      threads: 1

@@ -1,0 +1,7 @@
+name: jira_portfolio
+version: '1.0.0'
+config-version: 2
+profile: jira_portfolio
+models:
+  jira_portfolio:
+    +materialized: table
